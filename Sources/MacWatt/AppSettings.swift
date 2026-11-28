@@ -17,13 +17,13 @@ final class AppSettings: ObservableObject {
 
         var title: String {
             switch self {
-            case .batteryArrows: return "↓ 12.3W  (battery charge / discharge)"
-            case .batteryWatts: return "12.3W  (battery)"
-            case .systemWatts: return "141.8W  (system draw)"
-            case .iconAndPercent: return "Battery icon + 85%"
-            case .iconAndWatts: return "Battery icon + 12.3W"
-            case .icon: return "Battery icon only (system style)"
-            case .percent: return "Battery percentage"
+            case .batteryArrows: return L10n.t("mode.batteryArrows")
+            case .batteryWatts: return L10n.t("mode.batteryWatts")
+            case .systemWatts: return L10n.t("mode.systemWatts")
+            case .iconAndPercent: return L10n.t("mode.iconAndPercent")
+            case .iconAndWatts: return L10n.t("mode.iconAndWatts")
+            case .icon: return L10n.t("mode.icon")
+            case .percent: return L10n.t("mode.percent")
             }
         }
     }
@@ -60,7 +60,7 @@ final class AppSettings: ObservableObject {
                 CurrencyOption(
                     code: current,
                     symbol: Locale.current.currencySymbol ?? current,
-                    name: "System"
+                    name: L10n.t("currency.system")
                 ),
                 at: 0
             )
@@ -76,6 +76,13 @@ final class AppSettings: ObservableObject {
         Self.availableCurrencies.first(where: { $0.code == currencyCode })?.symbol
             ?? Locale.current.currencySymbol
             ?? "$"
+    }
+
+    @Published var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: Keys.language)
+            L10n.apply(language)
+        }
     }
 
     @Published var menuBarMode: MenuBarMode {
@@ -102,6 +109,7 @@ final class AppSettings: ObservableObject {
     }
 
     private enum Keys {
+        static let language = "language"
         static let menuBarMode = "menuBarMode"
         static let hoverToOpen = "hoverToOpen"
         static let refreshInterval = "refreshInterval"
@@ -125,6 +133,7 @@ final class AppSettings: ObservableObject {
         let region = Locale.current.region?.identifier ?? ""
         let defaultPrice = (region == "CN") ? 0.55 : 0.15
 
+        language = AppLanguage(rawValue: store.string(forKey: Keys.language) ?? "") ?? .system
         menuBarMode = MenuBarMode(rawValue: store.string(forKey: Keys.menuBarMode) ?? "") ?? .batteryArrows
         hoverToOpen = store.bool(forKey: Keys.hoverToOpen)
         refreshInterval = store.double(forKey: Keys.refreshInterval)
@@ -137,6 +146,8 @@ final class AppSettings: ObservableObject {
             ? defaultPrice
             : store.double(forKey: Keys.pricePerKWh)
         launchAtLogin = store.bool(forKey: Keys.launchAtLogin)
+
+        L10n.apply(language)
     }
 
     private func applyLaunchAtLogin() {

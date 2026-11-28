@@ -90,17 +90,17 @@ struct PopoverView: View {
     private var powerFlowCard: some View {
         card {
             VStack(alignment: .leading, spacing: 9) {
-                sectionTitle("Power Flow")
+                sectionTitle(L10n.t("section.powerFlow"))
 
                 flowRow(
                     icon: "powerplug.fill",
-                    label: "Adapter",
+                    label: L10n.t("row.adapter"),
                     value: adapterText,
                     tint: .blue
                 )
                 flowRow(
                     icon: "battery.100",
-                    label: "Battery",
+                    label: L10n.t("row.battery"),
                     value: snap.hasBattery ? Fmt.signedWatts(snap.batteryWatts) : "—",
                     tint: accent
                 )
@@ -109,7 +109,7 @@ struct PopoverView: View {
 
                 flowRow(
                     icon: "desktopcomputer",
-                    label: "System",
+                    label: L10n.t("row.system"),
                     value: snap.hasBattery ? Fmt.wattsWithUnit(snap.systemWatts) : "—",
                     tint: .primary
                 )
@@ -122,7 +122,7 @@ struct PopoverView: View {
             return Fmt.wattsWithUnit(snap.wallWatts)
         }
         if snap.externalConnected, snap.adapterRatedWatts > 0 {
-            return "\(Int(snap.adapterRatedWatts))W max"
+            return String(format: L10n.t("adapter.maxWatts"), Int(snap.adapterRatedWatts))
         }
         return "—"
     }
@@ -132,26 +132,32 @@ struct PopoverView: View {
     private var batteryCard: some View {
         card {
             VStack(alignment: .leading, spacing: 10) {
-                sectionTitle("Battery")
+                sectionTitle(L10n.t("section.battery"))
 
                 HStack(alignment: .center, spacing: 16) {
                     BatteryGauge(percent: snap.percent)
 
                     VStack(spacing: 4) {
-                        infoRow("Cycles", snap.cycleCount > 0 ? "\(snap.cycleCount)" : "—")
-                        infoRow("Temp", snap.temperature > 0 ? String(format: "%.0f°C", snap.temperature) : "—")
+                        infoRow(L10n.t("row.cycles"), snap.cycleCount > 0 ? "\(snap.cycleCount)" : "—")
                         infoRow(
-                            "Health",
+                            L10n.t("row.temp"),
+                            snap.temperature > 0 ? String(format: "%.0f°C", snap.temperature) : "—")
+                        infoRow(
+                            L10n.t("row.health"),
                             snap.healthPercent > 0 ? String(format: "%.0f%%", snap.healthPercent) : "—",
                             tint: healthTint
                         )
-                        infoRow("Voltage", snap.voltage > 0 ? String(format: "%.1f V", snap.voltage) : "—")
-                        infoRow("Current", abs(snap.amperage) > 0.001 ? String(format: "%.2f A", snap.amperage) : "—")
+                        infoRow(
+                            L10n.t("row.voltage"),
+                            snap.voltage > 0 ? String(format: "%.1f V", snap.voltage) : "—")
+                        infoRow(
+                            L10n.t("row.current"),
+                            abs(snap.amperage) > 0.001 ? String(format: "%.2f A", snap.amperage) : "—")
                     }
                 }
 
                 if let remaining = snap.timeRemainingMinutes, snap.isDischarging, !snap.externalConnected {
-                    Text("About \(formattedMinutes(remaining)) remaining")
+                    Text(String(format: L10n.t("battery.aboutRemaining"), formattedMinutes(remaining)))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -171,20 +177,20 @@ struct PopoverView: View {
     private var statisticsCard: some View {
         card {
             VStack(alignment: .leading, spacing: 10) {
-                sectionTitle("Statistics")
+                sectionTitle(L10n.t("section.statistics"))
 
                 powerChart
 
                 HStack(alignment: .top) {
-                    statColumn("Rate", rateText, tint: rateTint)
+                    statColumn(L10n.t("stats.rate"), rateText, tint: rateTint)
                     Spacer()
-                    statColumn("Today", Fmt.energy(stats.todayWh))
+                    statColumn(L10n.t("stats.today"), Fmt.energy(stats.todayWh))
                     Spacer()
-                    statColumn("Lifetime", Fmt.energy(stats.lifetimeWh))
+                    statColumn(L10n.t("stats.lifetime"), Fmt.energy(stats.lifetimeWh))
                 }
 
                 HStack(spacing: 4) {
-                    Text("Cost today")
+                    Text(L10n.t("stats.costToday"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(todayCostText)
@@ -208,7 +214,7 @@ struct PopoverView: View {
         let cost = Fmt.money(
             snap.systemWatts / 1000 * settings.pricePerKWh,
             symbol: settings.currencySymbol)
-        return cost + "/hr now"
+        return String(format: L10n.t("stats.perHourNow"), cost)
     }
 
     private var powerChart: some View {
@@ -220,7 +226,7 @@ struct PopoverView: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(Color.primary.opacity(0.04))
-                    Text("Collecting data…")
+                    Text(L10n.t("chart.collecting"))
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
@@ -263,7 +269,7 @@ struct PopoverView: View {
     private var rateText: String {
         guard snap.hasBattery, snap.isDischarging else { return "—" }
         guard let rate = stats.percentRate(), abs(rate) >= 0.005 else { return "—" }
-        return String(format: "%+.2f%%/m", rate)
+        return String(format: "%+.2f", rate) + "%" + L10n.t("stats.perMinuteUnit")
     }
 
     private var rateTint: Color {
@@ -276,13 +282,13 @@ struct PopoverView: View {
 
     private var footer: some View {
         HStack {
-            iconButton("gearshape.fill", help: "Settings", action: openSettings)
+            iconButton("gearshape.fill", help: L10n.t("action.settings"), action: openSettings)
             Spacer()
             Text("MacWatt")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.tertiary)
             Spacer()
-            iconButton("power", help: "Quit MacWatt", action: quit)
+            iconButton("power", help: L10n.t("action.quit"), action: quit)
         }
         .padding(.horizontal, 2)
     }
@@ -361,9 +367,9 @@ struct PopoverView: View {
 
     private func formattedMinutes(_ minutes: Int) -> String {
         if minutes >= 60 {
-            return "\(minutes / 60)h \(minutes % 60)m"
+            return String(format: L10n.t("time.hoursMinutes"), minutes / 60, minutes % 60)
         }
-        return "\(minutes)m"
+        return String(format: L10n.t("time.minutes"), minutes)
     }
 
     private static let chipName: String = {

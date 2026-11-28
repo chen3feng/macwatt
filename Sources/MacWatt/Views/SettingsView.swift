@@ -6,32 +6,62 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Menu Bar") {
-                Picker("Show", selection: $settings.menuBarMode) {
+            Section(L10n.t("settings.generalSection")) {
+                Picker(L10n.t("settings.language"), selection: $settings.language) {
+                    ForEach(AppLanguage.allCases) { language in
+                        Text(language.title).tag(language)
+                    }
+                }
+
+                Toggle(L10n.t("settings.launchAtLogin"), isOn: $settings.launchAtLogin)
+
+                HStack {
+                    Text(L10n.t("settings.recordedEnergy"))
+                    Spacer()
+                    Text(
+                        String(
+                            format: L10n.t("settings.todayLifetime"),
+                            Fmt.energy(stats.todayWh),
+                            Fmt.energy(stats.lifetimeWh))
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
+                Button(L10n.t("settings.resetStats"), role: .destructive) {
+                    stats.reset()
+                }
+            }
+
+            Section(L10n.t("settings.menuBarSection")) {
+                Picker(L10n.t("settings.show"), selection: $settings.menuBarMode) {
                     ForEach(AppSettings.MenuBarMode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
                 }
 
-                Toggle("Open panel on hover", isOn: $settings.hoverToOpen)
+                Toggle(L10n.t("settings.hover"), isOn: $settings.hoverToOpen)
 
-                Picker("Refresh every", selection: $settings.refreshInterval) {
-                    Text("1 second").tag(1.0)
-                    Text("2 seconds").tag(2.0)
-                    Text("5 seconds").tag(5.0)
+                Picker(L10n.t("settings.refreshEvery"), selection: $settings.refreshInterval) {
+                    Text(L10n.t("settings.refreshOneSecond")).tag(1.0)
+                    Text(String(format: L10n.t("settings.refreshSeconds"), 2)).tag(2.0)
+                    Text(String(format: L10n.t("settings.refreshSeconds"), 5)).tag(5.0)
                 }
             }
 
-            Section("Energy Cost") {
-                Picker("Currency", selection: $settings.currencyCode) {
+            Section(L10n.t("settings.energyCostSection")) {
+                Picker(L10n.t("settings.currency"), selection: $settings.currencyCode) {
                     ForEach(AppSettings.availableCurrencies) { currency in
-                        Text("\(currency.symbol)  \(currency.code) — \(currency.name)")
-                            .tag(currency.code)
+                        Text(
+                            "\(currency.symbol)  \(currency.code) — "
+                                + L10n.currencyName(currency.code, fallback: currency.name)
+                        )
+                        .tag(currency.code)
                     }
                 }
 
                 HStack {
-                    Text("Price per kWh")
+                    Text(L10n.t("settings.pricePerKWh"))
                     Spacer()
                     Text(settings.currencySymbol)
                         .foregroundStyle(.secondary)
@@ -39,28 +69,12 @@ struct SettingsView: View {
                         .frame(width: 80)
                         .multilineTextAlignment(.trailing)
                 }
-                Text("Used to estimate the cost of the energy recorded today.")
+                Text(L10n.t("settings.priceHint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-
-            Section("General") {
-                Toggle("Launch at login", isOn: $settings.launchAtLogin)
-
-                HStack {
-                    Text("Recorded energy")
-                    Spacer()
-                    Text("Today \(Fmt.energy(stats.todayWh)) · Lifetime \(Fmt.energy(stats.lifetimeWh))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Button("Reset statistics", role: .destructive) {
-                    stats.reset()
-                }
-            }
         }
         .formStyle(.grouped)
-        .frame(width: 440, height: 440)
+        .frame(width: 460, height: 520)
     }
 }

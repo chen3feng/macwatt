@@ -16,6 +16,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        L10n.apply(.system)
         defaults.removePersistentDomain(forName: suiteName)
         settings = nil
         defaults = nil
@@ -27,6 +28,19 @@ final class AppSettingsTests: XCTestCase {
         let expected = Locale.current.currency?.identifier ?? "USD"
         XCTAssertEqual(settings.currencyCode, expected)
         XCTAssertFalse(settings.currencySymbol.isEmpty)
+    }
+
+    func testLanguageDefaultsToSystem() {
+        XCTAssertEqual(settings.language, .system)
+    }
+
+    func testLanguagePersistsAndAppliesImmediately() {
+        settings.language = .simplifiedChinese
+        XCTAssertEqual(L10n.t("status.charging"), "充电中")
+
+        let reloaded = AppSettings(defaults: defaults)
+        XCTAssertEqual(reloaded.language, .simplifiedChinese)
+        XCTAssertEqual(L10n.t("status.charging"), "充电中")
     }
 
     func testCurrencySymbolForKnownCurrencies() {

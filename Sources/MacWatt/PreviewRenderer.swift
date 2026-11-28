@@ -13,6 +13,9 @@ enum PreviewRenderer {
         let stats = StatsStore()
         stats.seedPreviewSamples()
         let settings = AppSettings()
+        if let language = languageOverride() {
+            L10n.apply(language)
+        }
 
         print(
             "smc available=\(SMCReader.shared.isAvailable) temp=\(String(describing: SMCReader.shared.batteryTemperature()))"
@@ -47,5 +50,14 @@ enum PreviewRenderer {
         try? png.write(to: url)
         print("wrote \(url.path) size=\(Int(image.size.width))x\(Int(image.size.height))")
         return true
+    }
+
+    /// `--render --lang zh-Hans` renders the panel in a specific language
+    /// without changing the saved preference.
+    private static func languageOverride() -> AppLanguage? {
+        guard let index = CommandLine.arguments.firstIndex(of: "--lang"),
+            CommandLine.arguments.indices.contains(index + 1)
+        else { return nil }
+        return AppLanguage(rawValue: CommandLine.arguments[index + 1])
     }
 }

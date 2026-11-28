@@ -20,7 +20,8 @@ Built from scratch with SwiftUI, Swift Charts, and IOKit.
 - **Power flow**: adapter input, battery flow, and system draw
 - **Battery details**: charge %, cycles, temperature, health, voltage, current, time remaining
 - **Statistics**: live power chart (last hour), battery rate (%/min), energy today / lifetime, cost estimate
-- **Settings**: refresh interval, price per kWh, currency (`¥`, `$`, `€`, `£`, and more), launch at login, reset statistics
+- **Settings**: refresh interval, price per kWh, currency (`¥`, `$`, `€`, `£`, and more), language, launch at login, reset statistics
+- **English & 简体中文 UI**, selectable in Settings; follows the system language by default
 - **Private by design**: no network access, no telemetry — reads only local IOKit battery data
 
 ## Requirements
@@ -60,8 +61,10 @@ Dock icon.
 - The menu bar shows live power. Hover over it to open the panel, or click to
   pin it open.
 - Use the gear button in the panel to open **Settings**: pick the menu bar
-  display mode, toggle hover, set the refresh interval, choose the currency, and
-  set your electricity price per kWh.
+  display mode, toggle hover, set the refresh interval, choose the language and
+  currency, and set your electricity price per kWh.
+- **Language**: Settings → General → Language. Choose **Follow System**,
+  English, or 简体中文. The UI switches immediately, without a restart.
 - **The system battery icon cannot be taken over.** Apple exposes no public API
   to attach a hover/click handler to Control Center's battery item, so MacWatt
   adds its *own* status item. Choose the "Battery icon only (system style)" mode
@@ -108,6 +111,7 @@ ARCHS="arm64 x86_64" ./Scripts/build_app.sh   # universal bundle
 
 .build/debug/MacWatt --demo        # open the panel immediately
 .build/debug/MacWatt --render      # write /tmp/macwatt-panel.png offscreen
+.build/debug/MacWatt --render --lang zh-Hans   # render in a specific language
 swift Scripts/make_icon.swift      # regenerate Resources/AppIcon.icns
 ```
 

@@ -40,13 +40,13 @@ struct BatterySnapshot: Equatable {
     var isDischarging: Bool { batteryWatts < -0.1 }
 
     var statusText: String {
-        if !hasBattery { return "No battery" }
-        if isActivelyCharging { return "Charging" }
-        if fullyCharged { return "Fully Charged" }
+        if !hasBattery { return L10n.t("status.noBattery") }
+        if isActivelyCharging { return L10n.t("status.charging") }
+        if fullyCharged { return L10n.t("status.fullyCharged") }
         if externalConnected {
-            return isDischarging ? "Adapter + Battery" : "AC Power"
+            return isDischarging ? L10n.t("status.adapterBattery") : L10n.t("status.acPower")
         }
-        return "On Battery"
+        return L10n.t("status.onBattery")
     }
 
     var directionSymbol: String {

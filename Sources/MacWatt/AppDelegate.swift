@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         button.action = #selector(statusItemClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         button.imagePosition = .imageLeading
-        button.toolTip = "MacWatt — battery power"
+        button.toolTip = L10n.t("statusItem.tooltip")
         updateStatusItem()
     }
 
@@ -119,7 +119,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         guard
-            let base = NSImage(systemSymbolName: name, accessibilityDescription: "Battery")?
+            let base = NSImage(
+                systemSymbolName: name,
+                accessibilityDescription: L10n.t("accessibility.battery"))?
                 .withSymbolConfiguration(configuration)
         else { return nil }
 
@@ -303,11 +305,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let button = statusItem.button else { return }
 
         let menu = NSMenu()
-        let settingsItem = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        let settingsItem = NSMenuItem(
+            title: L10n.t("menu.settings"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "Quit MacWatt", action: #selector(quit), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: L10n.t("menu.quit"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -327,7 +330,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let view = SettingsView(settings: settings, stats: stats)
             let controller = NSHostingController(rootView: view)
             let window = NSWindow(contentViewController: controller)
-            window.title = "MacWatt Settings"
+            window.title = L10n.t("settings.windowTitle")
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -361,6 +364,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.updateStatusItem()
+            }
+            .store(in: &cancellables)
+
+        settings.$language
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.statusItem.button?.toolTip = L10n.t("statusItem.tooltip")
+                self?.settingsWindow?.title = L10n.t("settings.windowTitle")
             }
             .store(in: &cancellables)
     }

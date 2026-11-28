@@ -41,6 +41,16 @@ final class FormattingTests: XCTestCase {
 
 final class BatterySnapshotTests: XCTestCase {
 
+    override func setUp() {
+        super.setUp()
+        L10n.apply(.english)
+    }
+
+    override func tearDown() {
+        L10n.apply(.system)
+        super.tearDown()
+    }
+
     private func snapshot(
         batteryWatts: Double,
         externalConnected: Bool = false,
