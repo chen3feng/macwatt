@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Code style
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate swift-format
+        id: format
+        run: |
+          if xcrun --find swift-format >/dev/null 2>&1; then
+            echo "tool=$(xcrun --find swift-format)" >> "$GITHUB_OUTPUT"
+          else
+            brew install swift-format
+            echo "tool=$(command -v swift-format)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint
+        run: '"${{ steps.format.outputs.tool }}" lint --strict --recursive Sources Tests'
+
+  test:
+    name: Build & test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build (warnings as errors)
+        run: swift build -Xswiftc -warnings-as-errors
+
+      - name: Test
+        run: swift test
+
+      - name: Build app bundle
+        run: ./Scripts/build_app.sh
+
+      - name: Verify bundle
+        run: |
+          test -x build/MacWatt.app/Contents/MacOS/MacWatt
+          codesign --verify --deep --strict build/MacWatt.app

@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & publish
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Building MacWatt ${version}"
+
+      - name: Build universal app
+        env:
+          ARCHS: "arm64 x86_64"
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          ZIP_OUT: build/MacWatt-${{ steps.version.outputs.version }}.zip
+        run: ./Scripts/build_app.sh
+
+      - name: Checksum
+        run: |
+          cd build
+          shasum -a 256 "MacWatt-${{ steps.version.outputs.version }}.zip" \
+            > "MacWatt-${{ steps.version.outputs.version }}.zip.sha256"
+          cat "MacWatt-${{ steps.version.outputs.version }}.zip.sha256"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/MacWatt-${{ steps.version.outputs.version }}.zip
+            build/MacWatt-${{ steps.version.outputs.version }}.zip.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

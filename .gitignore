@@ -1,0 +1,8 @@
+.build/
+build/
+Resources/AppIcon.iconset/
+.swiftpm/
+.DS_Store
+*.xcuserstate
+*.zip
+*.sha256
