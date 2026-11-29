@@ -107,6 +107,12 @@ final class AppSettings: ObservableObject {
         didSet { defaults.set(hoverToOpen, forKey: Keys.hoverToOpen) }
     }
 
+    /// When Keep Awake is active, let the display sleep normally by default
+    /// and only prevent system idle sleep.
+    @Published var keepAwakeAllowDisplaySleep: Bool {
+        didSet { defaults.set(keepAwakeAllowDisplaySleep, forKey: Keys.keepAwakeAllowDisplaySleep) }
+    }
+
     @Published var refreshInterval: Double {
         didSet { defaults.set(refreshInterval, forKey: Keys.refreshInterval) }
     }
@@ -128,6 +134,7 @@ final class AppSettings: ObservableObject {
         static let powerDisplay = "powerDisplay"
         static let legacyMenuBarMode = "menuBarMode"
         static let hoverToOpen = "hoverToOpen"
+        static let keepAwakeAllowDisplaySleep = "keepAwakeAllowDisplaySleep"
         static let refreshInterval = "refreshInterval"
         static let pricePerKWh = "pricePerKWh"
         static let currencyCode = "currencyCode"
@@ -143,6 +150,7 @@ final class AppSettings: ObservableObject {
             Keys.hoverToOpen: true,
             Keys.refreshInterval: 2.0,
             Keys.launchAtLogin: false,
+            Keys.keepAwakeAllowDisplaySleep: true,
         ])
 
         let region = Locale.current.region?.identifier ?? ""
@@ -160,6 +168,7 @@ final class AppSettings: ObservableObject {
             ?? legacy?.power
             ?? .batteryArrows
         hoverToOpen = store.bool(forKey: Keys.hoverToOpen)
+        keepAwakeAllowDisplaySleep = store.bool(forKey: Keys.keepAwakeAllowDisplaySleep)
         refreshInterval = store.double(forKey: Keys.refreshInterval)
         currencyCode =
             store.string(forKey: Keys.currencyCode)

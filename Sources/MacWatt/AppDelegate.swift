@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let stats = StatsStore()
     private let settings = AppSettings()
     private let energyMode = EnergyModeStore()
+    private lazy var keepAwake = KeepAwakeStore(settings: settings)
 
     private var statusItem: NSStatusItem!
     private var panel: HoverPanel!
@@ -47,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        keepAwake.stop()
         stats.save()
     }
 
@@ -145,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             stats: stats,
             settings: settings,
             energyMode: energyMode,
+            keepAwake: keepAwake,
             openSettings: { [weak self] in self?.openSettings() },
             openBatterySettings: { [weak self] in self?.openBatterySettings() },
             quit: { NSApp.terminate(nil) }

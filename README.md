@@ -21,6 +21,7 @@ Built from scratch with SwiftUI, Swift Charts, and IOKit.
 - **Hover to open** the panel (or click to pin it open)
 - **Power flow**: charger rating, adapter input, battery flow, and system draw
 - **Energy mode**: switch between Automatic, Low Power, and High Power from the panel
+- **Keep Awake**: prevent idle sleep for 15 minutes to 5 hours or indefinitely, optionally keeping the display awake
 - **Battery details**: charge %, cycles, temperature, health, voltage, current, time remaining
 - **Statistics**: live power chart (last hour), battery rate (%/min), energy today / lifetime, cost estimate
 - **Settings**: refresh interval, price per kWh, currency (`¥`, `$`, `€`, `£`, and more), language, launch at login, reset statistics
@@ -73,6 +74,12 @@ Dock icon.
   time, because changing the mode requires root privileges.
 - **Battery Settings…** in the battery card opens System Settings directly
   on the Battery pane.
+- **Keep Awake**: pick 15m, 30m, 1h, 2h, 5h, or Forever in the Keep Awake card.
+  **Allow display to sleep** is on by default, so only the system stays awake;
+  turn it off to keep the screen on as well. Press **Stop** to end it early.
+  The assertion is released automatically when the timer expires, when you stop
+  it, or when MacWatt quits. Closing the lid still puts the Mac to sleep.
+  No administrator rights or system settings are changed.
 - **The system battery icon cannot be taken over.** Apple exposes no public API
   to attach a hover/click handler to Control Center's battery item, so MacWatt
   adds its *own* status item. Choose a battery icon (with or without the

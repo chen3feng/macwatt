@@ -18,6 +18,8 @@ enum PreviewRenderer {
         let stats = StatsStore()
         stats.seedPreviewSamples()
         let settings = AppSettings()
+        let keepAwake = KeepAwakeStore(settings: settings, assertions: PreviewPowerAssertions())
+        keepAwake.start(.indefinite)
         if let language = languageOverride() {
             L10n.apply(language)
         }
@@ -33,6 +35,7 @@ enum PreviewRenderer {
                 stats: stats,
                 settings: settings,
                 energyMode: EnergyModeStore(current: .automatic),
+                keepAwake: keepAwake,
                 openSettings: {},
                 openBatterySettings: {},
                 quit: {},
@@ -124,4 +127,12 @@ enum PreviewRenderer {
         try? png.write(to: url)
         print("wrote \(url.path) size=\(Int(image.size.width))x\(Int(image.size.height))")
     }
+}
+
+/// Preview rendering must not create real power assertions.
+private final class PreviewPowerAssertions: PowerAsserting {
+    func acquireSystemSleepAssertion() -> Bool { true }
+    func acquireDisplaySleepAssertion() -> Bool { true }
+    func releaseDisplaySleepAssertion() {}
+    func releaseAll() {}
 }

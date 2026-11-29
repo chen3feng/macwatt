@@ -8,6 +8,7 @@ struct PopoverView: View {
     @ObservedObject var stats: StatsStore
     @ObservedObject var settings: AppSettings
     @ObservedObject var energyMode: EnergyModeStore
+    @ObservedObject var keepAwake: KeepAwakeStore
 
     var openSettings: () -> Void
     var openBatterySettings: () -> Void
@@ -32,6 +33,7 @@ struct PopoverView: View {
             if energyMode.isSupported {
                 energyModeCard
             }
+            keepAwakeCard
             statisticsCard
             footer
         }
@@ -254,6 +256,119 @@ struct PopoverView: View {
         .disabled(energyMode.isChanging)
     }
 
+    // MARK: - Keep Awake
+
+    private var keepAwakeCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    sectionTitle(L10n.t("section.keepAwake"))
+                    Spacer()
+                    if keepAwake.isActive {
+                        Text(keepAwakeEndText)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                HStack(spacing: 6) {
+                    Image(systemName: keepAwake.isActive ? "cup.and.saucer.fill" : "cup.and.saucer")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(keepAwake.isActive ? Color.orange : Color.secondary)
+                    Text(
+                        keepAwake.isActive
+                            ? L10n.t("keepAwake.active")
+                            : L10n.t("keepAwake.subtitle")
+                    )
+                    .font(.system(size: 11, weight: .medium))
+                    Spacer()
+                    if keepAwake.isActive, keepAwake.endDate != nil {
+                        Text(
+                            String(
+                                format: L10n.t("keepAwake.remaining"),
+                                KeepAwakeStore.remainingText(keepAwake.remaining))
+                        )
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    }
+                }
+
+                HStack(spacing: 3) {
+                    ForEach(KeepAwakeDuration.presets) { duration in
+                        keepAwakeChip(duration)
+                    }
+                    if keepAwake.isActive {
+                        stopChip
+                    }
+                }
+
+                Toggle(
+                    L10n.t("keepAwake.allowDisplaySleep"),
+                    isOn: $settings.keepAwakeAllowDisplaySleep
+                )
+                .toggleStyle(CompactSwitchStyle())
+
+                if let error = keepAwake.lastError {
+                    Text(error)
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                }
+            }
+            .help(L10n.t("keepAwake.hint"))
+        }
+    }
+
+    private func keepAwakeChip(_ duration: KeepAwakeDuration) -> some View {
+        let selected = keepAwake.isActive && keepAwake.selectedDuration == duration
+
+        return Button {
+            keepAwake.start(duration)
+        } label: {
+            Text(duration.title)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(selected ? Color.white : Color.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(selected ? Color.accentColor : Color.primary.opacity(0.06))
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var stopChip: some View {
+        Button {
+            keepAwake.stop()
+        } label: {
+            Text(L10n.t("keepAwake.stop"))
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.red)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+                .background(
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(Color.red.opacity(0.12))
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var keepAwakeEndText: String {
+        guard let endDate = keepAwake.endDate else {
+            return L10n.t("keepAwake.indefinitely")
+        }
+        return String(
+            format: L10n.t("keepAwake.until"),
+            Self.clockFormatter.string(from: endDate))
+    }
+
     // MARK: - Statistics
 
     private var statisticsCard: some View {
@@ -454,6 +569,13 @@ struct PopoverView: View {
         return String(format: L10n.t("time.minutes"), minutes)
     }
 
+    private static let clockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
+
     private static let chipName: String = {
         var size = 0
         sysctlbyname("machdep.cpu.brand_string", nil, &size, nil, 0)
@@ -517,6 +639,36 @@ private struct BatteryGauge: View {
                 .fill(Color.secondary.opacity(0.45))
                 .frame(width: 3, height: 12)
         }
+    }
+}
+
+// MARK: - Compact switch
+
+/// A small custom switch: the native one does not render in `ImageRenderer`,
+/// which would break the offscreen preview.
+private struct CompactSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                configuration.label
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Capsule()
+                    .fill(configuration.isOn ? Color.accentColor : Color.primary.opacity(0.15))
+                    .frame(width: 26, height: 15)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 12, height: 12)
+                            .padding(1.5)
+                    }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
