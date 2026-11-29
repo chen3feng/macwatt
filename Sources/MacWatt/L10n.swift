@@ -110,6 +110,7 @@ enum L10n {
         "energy.error": "Could not change the energy mode.",
 
         "action.settings": "Settings",
+        "action.batterySettings": "Battery Settings…",
         "action.quit": "Quit MacWatt",
         "statusItem.tooltip": "MacWatt — battery power",
         "accessibility.battery": "Battery",
@@ -209,6 +210,7 @@ enum L10n {
         "energy.error": "无法修改能源模式。",
 
         "action.settings": "设置",
+        "action.batterySettings": "电池设置…",
         "action.quit": "退出 MacWatt",
         "statusItem.tooltip": "MacWatt — 电池功率",
         "accessibility.battery": "电池",

@@ -34,6 +34,7 @@ enum PreviewRenderer {
                 settings: settings,
                 energyMode: EnergyModeStore(current: .automatic),
                 openSettings: {},
+                openBatterySettings: {},
                 quit: {},
                 previewMode: true
             )

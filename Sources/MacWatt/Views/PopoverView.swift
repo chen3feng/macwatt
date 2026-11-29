@@ -10,6 +10,7 @@ struct PopoverView: View {
     @ObservedObject var energyMode: EnergyModeStore
 
     var openSettings: () -> Void
+    var openBatterySettings: () -> Void
     var quit: () -> Void
 
     /// Offscreen previews cannot render NSVisualEffectView; use a solid fill instead.
@@ -174,6 +175,23 @@ struct PopoverView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+
+                Divider().opacity(0.5)
+
+                Button(action: openBatterySettings) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "battery.100")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(L10n.t("action.batterySettings"))
+                            .font(.system(size: 11, weight: .medium))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                    .foregroundStyle(.secondary)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }

@@ -146,6 +146,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: settings,
             energyMode: energyMode,
             openSettings: { [weak self] in self?.openSettings() },
+            openBatterySettings: { [weak self] in self?.openBatterySettings() },
             quit: { NSApp.terminate(nil) }
         )
 
