@@ -114,6 +114,8 @@ final class EnergyModeStore: ObservableObject {
 
     /// Reads the mode for the power source that is currently in use.
     func refresh() {
+        guard !isChanging else { return }
+
         refreshGeneration += 1
         let generation = refreshGeneration
 
@@ -140,17 +142,31 @@ final class EnergyModeStore: ObservableObject {
         refreshGeneration += 1
 
         workQueue.async { [weak self] in
-            let result = Self.run("/usr/bin/osascript", ["-e", Self.setScript(mode)])
+            var outcome = PrivilegedRunner.shared.run(Self.setCommand(mode))
+            if case .unavailable(let reason) = outcome {
+                NSLog("MacWatt: privileged runner unavailable: \(reason); falling back")
+                let legacy = Self.run("/usr/bin/osascript", ["-e", Self.setScript(mode)])
+                outcome =
+                    legacy.status == 0 ? .success(legacy.output) : .failed(legacy.output)
+            }
+
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.refreshGeneration += 1
                 self.isChanging = false
-                if result.status == 0 {
+                switch outcome {
+                case .success:
                     self.current = mode
-                } else {
+                case .cancelled:
+                    self.current = previous
+                case .failed(let output):
                     self.current = previous
                     self.lastError = L10n.t("energy.error")
-                    NSLog("MacWatt: energy mode change failed: \(result.output)")
+                    NSLog("MacWatt: energy mode change failed: \(output)")
+                case .unavailable(let reason):
+                    self.current = previous
+                    self.lastError = L10n.t("energy.error")
+                    NSLog("MacWatt: energy mode unavailable: \(reason)")
                 }
             }
         }
@@ -158,8 +174,12 @@ final class EnergyModeStore: ObservableObject {
 
     // MARK: - Commands
 
+    private static func setCommand(_ mode: EnergyMode) -> String {
+        "/usr/bin/pmset -a powermode \(mode.rawValue)"
+    }
+
     private static func setScript(_ mode: EnergyMode) -> String {
-        "do shell script \"/usr/bin/pmset -a powermode \(mode.rawValue)\" with administrator privileges"
+        "do shell script \"\(setCommand(mode))\" with administrator privileges"
     }
 
     /// Finds the last `powermode` value in `pmset -g` output. Custom profiles
