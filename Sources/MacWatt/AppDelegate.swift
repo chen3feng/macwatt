@@ -72,13 +72,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .foregroundColor: NSColor.labelColor,
         ]
 
-        var iconStyle = settings.batteryIconStyle
-        if iconStyle == .none, settings.powerDisplay == .none {
-            // Keep the item visible and clickable when everything is off.
-            iconStyle = .icon
-        }
-        if snap.hasBattery, iconStyle != .none {
-            button.image = batteryIcon(for: snap, showPercent: iconStyle == .percentage)
+        let bothHidden = settings.batteryIconStyle == .none && settings.powerDisplay == .none
+        if snap.hasBattery, bothHidden {
+            // Keep a compact, clickable presence in the menu bar.
+            button.image = fallbackBoltIcon()
+        } else if snap.hasBattery, settings.batteryIconStyle != .none {
+            button.image = batteryIcon(
+                for: snap, showPercent: settings.batteryIconStyle == .percentage)
         } else {
             button.image = nil
         }
@@ -121,6 +121,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             tint: lowBattery ? .systemRed : .labelColor
         )
         image.isTemplate = !lowBattery
+        return image
+    }
+
+    /// A small bolt used when the user hides both the battery icon and the
+    /// power readout, so the status item stays visible and clickable.
+    private func fallbackBoltIcon() -> NSImage? {
+        let configuration = NSImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
+        let image = NSImage(
+            systemSymbolName: "bolt.fill",
+            accessibilityDescription: L10n.t("accessibility.battery")
+        )?.withSymbolConfiguration(configuration)
+        image?.isTemplate = true
         return image
     }
 
