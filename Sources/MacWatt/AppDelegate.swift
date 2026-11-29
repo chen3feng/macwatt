@@ -187,7 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showPanel(pinned: Bool) {
         guard let button = statusItem.button, button.window != nil else { return }
 
-        energyMode.refresh()
+        energyMode.startMonitoring()
         isPinned = pinned
         outsideSince = nil
         isHiding = false
@@ -213,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isPinned = false
         outsideSince = nil
         isHiding = true
+        energyMode.stopMonitoring()
 
         NSAnimationContext.runAnimationGroup(
             { context in

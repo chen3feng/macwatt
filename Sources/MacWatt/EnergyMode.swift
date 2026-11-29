@@ -31,20 +31,66 @@ final class EnergyModeStore: ObservableObject {
     @Published private(set) var lastError: String?
 
     private let workQueue = DispatchQueue(label: "com.chen3feng.macwatt.energy-mode")
+    private var timer: Timer?
+    private var notificationObservers: [NSObjectProtocol] = []
+    private var refreshGeneration = 0
 
     init(current: EnergyMode? = nil) {
         self.current = current
     }
 
+    /// Watches for energy mode changes while the panel is visible. System
+    /// Settings posts distributed notifications; polling covers the cases
+    /// where no notification is sent.
+    func startMonitoring() {
+        refresh()
+        guard timer == nil else { return }
+
+        let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in
+            self?.refresh()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+
+        let center = DistributedNotificationCenter.default()
+        let names = [
+            "com.apple.system.lowpowermode",
+            "com.apple.system.highpowermode",
+            "com.apple.powerexperience.powermode.update",
+        ]
+        for name in names {
+            let token = center.addObserver(
+                forName: Notification.Name(name), object: nil, queue: .main
+            ) { [weak self] _ in
+                self?.refresh()
+            }
+            notificationObservers.append(token)
+        }
+    }
+
+    func stopMonitoring() {
+        timer?.invalidate()
+        timer = nil
+
+        let center = DistributedNotificationCenter.default()
+        for token in notificationObservers {
+            center.removeObserver(token)
+        }
+        notificationObservers.removeAll()
+    }
+
     /// Reads the mode for the power source that is currently in use.
     func refresh() {
+        refreshGeneration += 1
+        let generation = refreshGeneration
+
         workQueue.async { [weak self] in
             let result = Self.run("/usr/bin/pmset", ["-g"])
             let mode = result.status == 0 ? Self.parse(result.output) : nil
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, generation == self.refreshGeneration else { return }
                 self.isSupported = mode != nil
-                if let mode {
+                if let mode, !self.isChanging {
                     self.current = mode
                 }
             }
@@ -58,11 +104,13 @@ final class EnergyModeStore: ObservableObject {
         current = mode
         isChanging = true
         lastError = nil
+        refreshGeneration += 1
 
         workQueue.async { [weak self] in
             let result = Self.run("/usr/bin/osascript", ["-e", Self.setScript(mode)])
             DispatchQueue.main.async {
                 guard let self else { return }
+                self.refreshGeneration += 1
                 self.isChanging = false
                 if result.status == 0 {
                     self.current = mode
