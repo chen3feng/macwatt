@@ -1,5 +1,6 @@
 .build/
 build/
+.vscode/
 Resources/AppIcon.iconset/
 .swiftpm/
 .DS_Store

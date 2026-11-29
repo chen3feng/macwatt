@@ -92,9 +92,17 @@ struct PopoverView: View {
             VStack(alignment: .leading, spacing: 9) {
                 sectionTitle(L10n.t("section.powerFlow"))
 
+                if snap.externalConnected, snap.adapterRatedWatts > 0 {
+                    flowRow(
+                        icon: "bolt.fill",
+                        label: L10n.t("row.charger"),
+                        value: chargerText,
+                        tint: .yellow
+                    )
+                }
                 flowRow(
                     icon: "powerplug.fill",
-                    label: L10n.t("row.adapter"),
+                    label: L10n.t("row.input"),
                     value: adapterText,
                     tint: .blue
                 )
@@ -117,12 +125,13 @@ struct PopoverView: View {
         }
     }
 
+    private var chargerText: String {
+        String(format: L10n.t("charger.wattsMax"), snap.adapterRatedWatts)
+    }
+
     private var adapterText: String {
         if snap.wallWatts > 0.1 {
             return Fmt.wattsWithUnit(snap.wallWatts)
-        }
-        if snap.externalConnected, snap.adapterRatedWatts > 0 {
-            return String(format: L10n.t("adapter.maxWatts"), Int(snap.adapterRatedWatts))
         }
         return "—"
     }

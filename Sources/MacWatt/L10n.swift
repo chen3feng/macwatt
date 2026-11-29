@@ -79,7 +79,8 @@ enum L10n {
         "section.battery": "Battery",
         "section.statistics": "Statistics",
 
-        "row.adapter": "Adapter",
+        "row.input": "Input",
+        "row.charger": "Charger",
         "row.battery": "Battery",
         "row.system": "System",
         "row.cycles": "Cycles",
@@ -97,9 +98,9 @@ enum L10n {
         "chart.collecting": "Collecting data…",
 
         "battery.aboutRemaining": "About %@ remaining",
+        "charger.wattsMax": "%.0f W (max)",
         "time.hoursMinutes": "%dh %dm",
         "time.minutes": "%dm",
-        "adapter.maxWatts": "%dW max",
 
         "action.settings": "Settings",
         "action.quit": "Quit MacWatt",
@@ -167,7 +168,8 @@ enum L10n {
         "section.battery": "电池",
         "section.statistics": "统计",
 
-        "row.adapter": "适配器",
+        "row.input": "输入",
+        "row.charger": "充电器",
         "row.battery": "电池",
         "row.system": "系统",
         "row.cycles": "循环次数",
@@ -185,9 +187,9 @@ enum L10n {
         "chart.collecting": "正在收集数据…",
 
         "battery.aboutRemaining": "约剩余 %@",
+        "charger.wattsMax": "%.0f W（最大）",
         "time.hoursMinutes": "%d小时%d分",
         "time.minutes": "%d分钟",
-        "adapter.maxWatts": "最大 %dW",
 
         "action.settings": "设置",
         "action.quit": "退出 MacWatt",

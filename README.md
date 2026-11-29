@@ -17,7 +17,7 @@ Built from scratch with SwiftUI, Swift Charts, and IOKit.
 - **Menu bar readout** of instantaneous battery power, e.g. `↓ 12.3W` / `↑ 45.6W`
   - Display modes: battery power with arrows, battery watts only, system draw, battery icon + percentage, battery icon + watts, system-style battery icon, percentage
 - **Hover to open** the panel (or click to pin it open)
-- **Power flow**: adapter input, battery flow, and system draw
+- **Power flow**: charger rating, adapter input, battery flow, and system draw
 - **Battery details**: charge %, cycles, temperature, health, voltage, current, time remaining
 - **Statistics**: live power chart (last hour), battery rate (%/min), energy today / lifetime, cost estimate
 - **Settings**: refresh interval, price per kWh, currency (`¥`, `$`, `€`, `£`, and more), language, launch at login, reset statistics
@@ -83,7 +83,7 @@ Dock icon.
 | Health | `BatteryData.FullChargeCapacity` / `BatteryData.DesignCapacity` |
 | Cycles | `CycleCount` |
 | Temperature | `AppleSmartBattery.Temperature` when present, otherwise SMC `TB0T` (recent Apple Silicon Macs only expose it through SMC) |
-| Adapter rating | `AdapterDetails.Watts` |
+| Charger rating | `AdapterDetails.Watts` |
 
 Recent macOS versions nest the capacity keys inside `BatteryData`, and the
 battery driver can report a negative `InstantAmperage` as an unsigned 64-bit

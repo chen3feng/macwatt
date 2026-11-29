@@ -17,7 +17,7 @@
 - **菜单栏实时功率**，例如 `↓ 12.3W` / `↑ 45.6W`
   - 显示模式：带箭头的电池功率、纯电池功率、系统功耗、电池图标 + 百分比、电池图标 + 功率、系统风格电池图标、百分比
 - **悬停展开**面板（也可点击固定）
-- **功率流向**：电源适配器输入、电池功率、系统功耗
+- **功率流向**：充电器额定功率、适配器输入、电池功率、系统功耗
 - **电池详情**：电量百分比、循环次数、温度、健康度、电压、电流、剩余时间
 - **统计**：最近一小时功率曲线、电池变化速率（%/分钟）、今日 / 累计能耗、费用估算
 - **设置**：刷新间隔、每度电价格、币种（`¥`、`$`、`€`、`£` 等）、语言、开机启动、重置统计
@@ -71,7 +71,7 @@ open build/MacWatt.app
 | 健康度 | `BatteryData.FullChargeCapacity` / `BatteryData.DesignCapacity` |
 | 循环次数 | `CycleCount` |
 | 温度 | 优先 `AppleSmartBattery.Temperature`，否则读取 SMC `TB0T`（较新的 Apple Silicon 只通过 SMC 暴露温度） |
-| 适配器额定功率 | `AdapterDetails.Watts` |
+| 充电器额定功率 | `AdapterDetails.Watts` |
 
 较新的 macOS 会把容量字段嵌套在 `BatteryData` 中；电池驱动还可能把负的
 `InstantAmperage` 以无符号 64 位整数上报，这两种情况都已处理。
