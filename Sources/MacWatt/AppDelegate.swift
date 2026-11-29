@@ -301,6 +301,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             title: L10n.t("menu.settings"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
+
+        let batteryItem = NSMenuItem(
+            title: L10n.t("menu.batterySettings"),
+            action: #selector(openBatterySettings),
+            keyEquivalent: ""
+        )
+        batteryItem.target = self
+        menu.addItem(batteryItem)
+
         menu.addItem(.separator())
         let quitItem = NSMenuItem(title: L10n.t("menu.quit"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
@@ -311,6 +320,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func quit() {
         NSApp.terminate(nil)
+    }
+
+    @objc private func openBatterySettings() {
+        let candidates = [
+            "x-apple.systempreferences:com.apple.Battery-Settings.extension",
+            "x-apple.systempreferences:com.apple.preference.battery",
+        ]
+        for candidate in candidates {
+            guard let url = URL(string: candidate) else { continue }
+            if NSWorkspace.shared.open(url) { return }
+        }
     }
 
     // MARK: - Settings window
