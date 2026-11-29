@@ -1,5 +1,17 @@
 import Foundation
 import Combine
+import Darwin
+
+/// `notify.h` is not part of the Swift Darwin module, so declare the one
+/// function we need directly. It lives in libsystem_notify, which is linked
+/// by default.
+@_silgen_name("notify_register_dispatch")
+private func registerDarwinNotification(
+    _ name: UnsafePointer<CChar>,
+    _ token: UnsafeMutablePointer<Int32>,
+    _ queue: DispatchQueue,
+    _ handler: @escaping @convention(block) (Int32) -> Void
+) -> UInt32
 
 /// The macOS energy mode, as stored by `pmset` in the `powermode` key.
 enum EnergyMode: Int, CaseIterable, Identifiable {
@@ -33,6 +45,8 @@ final class EnergyModeStore: ObservableObject {
     private let workQueue = DispatchQueue(label: "com.chen3feng.macwatt.energy-mode")
     private var timer: Timer?
     private var notificationObservers: [NSObjectProtocol] = []
+    private var darwinRegistered = false
+    private var isMonitoring = false
     private var refreshGeneration = 0
 
     init(current: EnergyMode? = nil) {
@@ -43,6 +57,7 @@ final class EnergyModeStore: ObservableObject {
     /// Settings posts distributed notifications; polling covers the cases
     /// where no notification is sent.
     func startMonitoring() {
+        isMonitoring = true
         refresh()
         guard timer == nil else { return }
 
@@ -66,9 +81,27 @@ final class EnergyModeStore: ObservableObject {
             }
             notificationObservers.append(token)
         }
+
+        // Some of the power mode notifications are Darwin notifications
+        // rather than distributed notifications; observe both. These tokens
+        // live for the lifetime of the app and are gated by `isMonitoring`.
+        if !darwinRegistered {
+            darwinRegistered = true
+            for name in names {
+                var token: Int32 = 0
+                _ = name.withCString { pointer in
+                    registerDarwinNotification(pointer, &token, DispatchQueue.main) {
+                        [weak self] _ in
+                        guard let self, self.isMonitoring else { return }
+                        self.refresh()
+                    }
+                }
+            }
+        }
     }
 
     func stopMonitoring() {
+        isMonitoring = false
         timer?.invalidate()
         timer = nil
 
