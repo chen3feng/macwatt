@@ -32,6 +32,7 @@ enum PreviewRenderer {
                 monitor: monitor,
                 stats: stats,
                 settings: settings,
+                energyMode: EnergyModeStore(current: .automatic),
                 openSettings: {},
                 quit: {},
                 previewMode: true

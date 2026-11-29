@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let monitor = BatteryMonitor()
     private let stats = StatsStore()
     private let settings = AppSettings()
+    private let energyMode = EnergyModeStore()
 
     private var statusItem: NSStatusItem!
     private var panel: HoverPanel!
@@ -143,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             monitor: monitor,
             stats: stats,
             settings: settings,
+            energyMode: energyMode,
             openSettings: { [weak self] in self?.openSettings() },
             quit: { NSApp.terminate(nil) }
         )
@@ -185,6 +187,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showPanel(pinned: Bool) {
         guard let button = statusItem.button, button.window != nil else { return }
 
+        energyMode.refresh()
         isPinned = pinned
         outsideSince = nil
         isHiding = false

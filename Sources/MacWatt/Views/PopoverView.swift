@@ -7,6 +7,7 @@ struct PopoverView: View {
     @ObservedObject var monitor: BatteryMonitor
     @ObservedObject var stats: StatsStore
     @ObservedObject var settings: AppSettings
+    @ObservedObject var energyMode: EnergyModeStore
 
     var openSettings: () -> Void
     var quit: () -> Void
@@ -27,6 +28,9 @@ struct PopoverView: View {
             header
             powerFlowCard
             batteryCard
+            if energyMode.isSupported {
+                energyModeCard
+            }
             statisticsCard
             footer
         }
@@ -179,6 +183,57 @@ struct PopoverView: View {
         if snap.healthPercent >= 85 { return .green }
         if snap.healthPercent >= 70 { return .orange }
         return .red
+    }
+
+    // MARK: - Energy mode
+
+    private var energyModeCard: some View {
+        card {
+            VStack(alignment: .leading, spacing: 8) {
+                sectionTitle(L10n.t("section.energyMode"))
+
+                if energyMode.current != nil {
+                    HStack(spacing: 4) {
+                        ForEach(EnergyMode.displayOrder) { mode in
+                            energyModeSegment(mode)
+                        }
+                    }
+                    .help(L10n.t("energy.hint"))
+                } else {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(maxWidth: .infinity)
+                }
+
+                if let error = energyMode.lastError {
+                    Text(error)
+                        .font(.caption2)
+                        .foregroundStyle(.red)
+                }
+            }
+        }
+    }
+
+    private func energyModeSegment(_ mode: EnergyMode) -> some View {
+        let selected = energyMode.current == mode
+
+        return Button {
+            NSApp.activate(ignoringOtherApps: true)
+            energyMode.set(mode)
+        } label: {
+            Text(mode.title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(selected ? Color.white : Color.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(selected ? Color.accentColor : Color.primary.opacity(0.06))
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(energyMode.isChanging)
     }
 
     // MARK: - Statistics

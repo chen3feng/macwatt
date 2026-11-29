@@ -77,6 +77,7 @@ enum L10n {
 
         "section.powerFlow": "Power Flow",
         "section.battery": "Battery",
+        "section.energyMode": "Energy Mode",
         "section.statistics": "Statistics",
 
         "row.input": "Input",
@@ -101,6 +102,12 @@ enum L10n {
         "charger.wattsMax": "%.0f W (max)",
         "time.hoursMinutes": "%dh %dm",
         "time.minutes": "%dm",
+
+        "energy.automatic": "Automatic",
+        "energy.lowPower": "Low Power",
+        "energy.highPower": "High Power",
+        "energy.hint": "Changing the energy mode requires administrator approval.",
+        "energy.error": "Could not change the energy mode.",
 
         "action.settings": "Settings",
         "action.quit": "Quit MacWatt",
@@ -169,6 +176,7 @@ enum L10n {
 
         "section.powerFlow": "功率流向",
         "section.battery": "电池",
+        "section.energyMode": "能源模式",
         "section.statistics": "统计",
 
         "row.input": "输入",
@@ -193,6 +201,12 @@ enum L10n {
         "charger.wattsMax": "%.0f W（最大）",
         "time.hoursMinutes": "%d小时%d分",
         "time.minutes": "%d分钟",
+
+        "energy.automatic": "自动",
+        "energy.lowPower": "低功耗",
+        "energy.highPower": "高功耗",
+        "energy.hint": "修改能源模式需要管理员授权。",
+        "energy.error": "无法修改能源模式。",
 
         "action.settings": "设置",
         "action.quit": "退出 MacWatt",
