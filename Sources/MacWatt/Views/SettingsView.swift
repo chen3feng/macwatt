@@ -34,11 +34,21 @@ struct SettingsView: View {
             }
 
             Section(L10n.t("settings.menuBarSection")) {
-                Picker(L10n.t("settings.show"), selection: $settings.menuBarMode) {
-                    ForEach(AppSettings.MenuBarMode.allCases) { mode in
-                        Text(mode.title).tag(mode)
+                Picker(L10n.t("settings.batteryIcon"), selection: $settings.batteryIconStyle) {
+                    ForEach(AppSettings.BatteryIconStyle.allCases) { style in
+                        Text(style.title).tag(style)
                     }
                 }
+
+                Picker(L10n.t("settings.powerDisplay"), selection: $settings.powerDisplay) {
+                    ForEach(AppSettings.PowerDisplay.allCases) { display in
+                        Text(display.title).tag(display)
+                    }
+                }
+
+                Text(L10n.t("settings.iconHint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 Toggle(L10n.t("settings.hover"), isOn: $settings.hoverToOpen)
 
@@ -75,6 +85,6 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 520)
+        .frame(width: 460, height: 560)
     }
 }

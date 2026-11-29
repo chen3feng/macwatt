@@ -72,76 +72,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .foregroundColor: NSColor.labelColor,
         ]
 
-        var title: String
-        switch settings.menuBarMode {
-        case .batteryArrows:
+        var iconStyle = settings.batteryIconStyle
+        if iconStyle == .none, settings.powerDisplay == .none {
+            // Keep the item visible and clickable when everything is off.
+            iconStyle = .icon
+        }
+        if snap.hasBattery, iconStyle != .none {
+            button.image = batteryIcon(for: snap, showPercent: iconStyle == .percentage)
+        } else {
             button.image = nil
-            title =
-                snap.hasBattery
-                ? "\(snap.directionSymbol) \(Fmt.watts(abs(snap.batteryWatts)))W"
-                : "AC"
-        case .batteryWatts:
-            button.image = nil
-            title = snap.hasBattery ? "\(Fmt.watts(abs(snap.batteryWatts)))W" : "AC"
-        case .systemWatts:
-            button.image = nil
-            title = snap.hasBattery ? "\(Fmt.watts(snap.systemWatts))W" : "AC"
-        case .percent:
-            button.image = nil
-            title = snap.hasBattery ? "\(snap.percent)%" : "AC"
-        case .iconAndPercent:
-            button.image = batteryIcon(for: snap)
-            title = snap.hasBattery ? " \(snap.percent)%" : " AC"
-        case .iconAndWatts:
-            button.image = batteryIcon(for: snap)
-            title = snap.hasBattery ? " \(Fmt.watts(abs(snap.batteryWatts)))W" : " AC"
-        case .icon:
-            button.image = batteryIcon(for: snap)
-            title = ""
+        }
+        button.imagePosition = .imageLeading
+
+        var title = powerText(for: snap)
+        if button.image != nil, !title.isEmpty {
+            title = " " + title
+        }
+        if title.isEmpty, button.image == nil {
+            title = "AC"
         }
 
         button.attributedTitle = NSAttributedString(string: title, attributes: attributes)
     }
 
-    private func batteryIcon(for snap: BatterySnapshot) -> NSImage? {
-        let name: String
-        if snap.isActivelyCharging {
-            name = "battery.100.bolt"
-        } else if snap.percent >= 75 {
-            name = "battery.100"
-        } else if snap.percent >= 50 {
-            name = "battery.75"
-        } else if snap.percent >= 25 {
-            name = "battery.50"
-        } else {
-            name = "battery.25"
+    private func powerText(for snap: BatterySnapshot) -> String {
+        switch settings.powerDisplay {
+        case .none:
+            return ""
+        case .batteryArrows:
+            return snap.hasBattery
+                ? "\(snap.directionSymbol) \(Fmt.watts(abs(snap.batteryWatts)))W"
+                : "AC"
+        case .batteryWatts:
+            return snap.hasBattery ? "\(Fmt.watts(abs(snap.batteryWatts)))W" : "AC"
+        case .systemWatts:
+            return snap.hasBattery ? "\(Fmt.watts(snap.systemWatts))W" : "AC"
         }
+    }
 
-        let configuration = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        guard
-            let base = NSImage(
-                systemSymbolName: name,
-                accessibilityDescription: L10n.t("accessibility.battery"))?
-                .withSymbolConfiguration(configuration)
-        else { return nil }
-
-        // Match the system battery's red low-battery state.
-        if snap.hasBattery, snap.percent <= 10, !snap.isActivelyCharging {
-            let tinted = NSImage(size: base.size, flipped: false) { rect in
-                base.draw(in: rect)
-                if let context = NSGraphicsContext.current {
-                    context.compositingOperation = .sourceAtop
-                    NSColor.systemRed.setFill()
-                    NSBezierPath(rect: rect).fill()
-                }
-                return true
-            }
-            tinted.isTemplate = false
-            return tinted
-        }
-
-        base.isTemplate = true
-        return base
+    private func batteryIcon(for snap: BatterySnapshot, showPercent: Bool) -> NSImage {
+        // Match the system icon: show the bolt whenever the adapter is
+        // connected, even if the battery is full and no longer charging.
+        let lowBattery = snap.percent <= 10 && !snap.externalConnected
+        let image = BatteryIconRenderer.image(
+            percent: snap.percent,
+            charging: snap.externalConnected,
+            showPercent: showPercent,
+            tint: lowBattery ? .systemRed : .labelColor
+        )
+        image.isTemplate = !lowBattery
+        return image
     }
 
     // MARK: - Panel
@@ -360,7 +340,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .store(in: &cancellables)
 
-        settings.$menuBarMode
+        settings.$batteryIconStyle
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateStatusItem()
+            }
+            .store(in: &cancellables)
+
+        settings.$powerDisplay
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.updateStatusItem()

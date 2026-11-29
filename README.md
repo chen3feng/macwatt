@@ -15,7 +15,9 @@ Built from scratch with SwiftUI, Swift Charts, and IOKit.
 ## Features
 
 - **Menu bar readout** of instantaneous battery power, e.g. `↓ 12.3W` / `↑ 45.6W`
-  - Display modes: battery power with arrows, battery watts only, system draw, battery icon + percentage, battery icon + watts, system-style battery icon, percentage
+  - Battery icon: none, plain battery, or battery with the percentage drawn inside
+  - Power display: none, battery charge/discharge with arrows, battery watts, or system draw
+  - The icon and the wattage are independent, so you can combine them freely
 - **Hover to open** the panel (or click to pin it open)
 - **Power flow**: charger rating, adapter input, battery flow, and system draw
 - **Battery details**: charge %, cycles, temperature, health, voltage, current, time remaining
@@ -60,15 +62,15 @@ Dock icon.
 
 - The menu bar shows live power. Hover over it to open the panel, or click to
   pin it open.
-- Use the gear button in the panel to open **Settings**: pick the menu bar
-  display mode, toggle hover, set the refresh interval, choose the language and
-  currency, and set your electricity price per kWh.
+- Use the gear button in the panel to open **Settings**: choose the battery icon
+  and power display independently, toggle hover, set the refresh interval, choose
+  the language and currency, and set your electricity price per kWh.
 - **Language**: Settings → General → Language. Choose **Follow System**,
   English, or 简体中文. The UI switches immediately, without a restart.
 - **The system battery icon cannot be taken over.** Apple exposes no public API
   to attach a hover/click handler to Control Center's battery item, so MacWatt
-  adds its *own* status item. Choose the "Battery icon only (system style)" mode
-  to visually replace it, and hide the system battery in
+  adds its *own* status item. Choose a battery icon (with or without the
+  percentage) and set **Power display** to **None** to visually replace it, and hide the system battery in
   System Settings → Control Center if you want a single readout.
 - Hover-open uses a non-activating panel, so it does not steal focus from the
   app you are using.

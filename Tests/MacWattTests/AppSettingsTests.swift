@@ -70,11 +70,41 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(reloaded.currencySymbol, "¥")
     }
 
-    func testMenuBarModePersists() {
-        settings.menuBarMode = .percent
+    func testMenuBarSettingsPersist() {
+        settings.batteryIconStyle = .percentage
+        settings.powerDisplay = .systemWatts
 
         let reloaded = AppSettings(defaults: defaults)
-        XCTAssertEqual(reloaded.menuBarMode, .percent)
+        XCTAssertEqual(reloaded.batteryIconStyle, .percentage)
+        XCTAssertEqual(reloaded.powerDisplay, .systemWatts)
+    }
+
+    func testDefaultMenuBarSettings() {
+        XCTAssertEqual(settings.batteryIconStyle, .none)
+        XCTAssertEqual(settings.powerDisplay, .batteryArrows)
+    }
+
+    func testLegacyMenuBarModeIsMigrated() {
+        let cases: [(String, AppSettings.BatteryIconStyle, AppSettings.PowerDisplay)] = [
+            ("batteryArrows", .none, .batteryArrows),
+            ("batteryWatts", .none, .batteryWatts),
+            ("systemWatts", .none, .systemWatts),
+            ("percent", .percentage, .none),
+            ("iconAndPercent", .percentage, .none),
+            ("iconAndWatts", .icon, .batteryWatts),
+            ("icon", .icon, .none),
+        ]
+
+        for (raw, icon, power) in cases {
+            let suite = "MacWattLegacy-\(UUID().uuidString)"
+            let legacyDefaults = UserDefaults(suiteName: suite)!
+            defer { legacyDefaults.removePersistentDomain(forName: suite) }
+            legacyDefaults.set(raw, forKey: "menuBarMode")
+
+            let migrated = AppSettings(defaults: legacyDefaults)
+            XCTAssertEqual(migrated.batteryIconStyle, icon, "legacy \(raw)")
+            XCTAssertEqual(migrated.powerDisplay, power, "legacy \(raw)")
+        }
     }
 
     func testAvailableCurrenciesContainsSystemCurrency() {
