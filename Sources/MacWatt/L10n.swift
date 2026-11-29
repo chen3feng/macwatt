@@ -116,7 +116,6 @@ enum L10n {
         "accessibility.battery": "Battery",
 
         "menu.settings": "Settings…",
-        "menu.batterySettings": "Battery Settings…",
         "menu.quit": "Quit MacWatt",
         "settings.windowTitle": "MacWatt Settings",
 
@@ -216,7 +215,6 @@ enum L10n {
         "accessibility.battery": "电池",
 
         "menu.settings": "设置…",
-        "menu.batterySettings": "电池设置…",
         "menu.quit": "退出 MacWatt",
         "settings.windowTitle": "MacWatt 设置",
 

@@ -71,7 +71,7 @@ Dock icon.
 - **Energy Mode**: use the buttons in the panel to switch between Automatic,
   Low Power, and High Power. macOS asks for an administrator password the first
   time, because changing the mode requires root privileges.
-- **Battery Settings…** in the right-click menu opens System Settings directly
+- **Battery Settings…** in the battery card opens System Settings directly
   on the Battery pane.
 - **The system battery icon cannot be taken over.** Apple exposes no public API
   to attach a hover/click handler to Control Center's battery item, so MacWatt

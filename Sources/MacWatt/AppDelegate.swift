@@ -306,15 +306,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             title: L10n.t("menu.settings"), action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(settingsItem)
-
-        let batteryItem = NSMenuItem(
-            title: L10n.t("menu.batterySettings"),
-            action: #selector(openBatterySettings),
-            keyEquivalent: ""
-        )
-        batteryItem.target = self
-        menu.addItem(batteryItem)
-
         menu.addItem(.separator())
         let quitItem = NSMenuItem(title: L10n.t("menu.quit"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
